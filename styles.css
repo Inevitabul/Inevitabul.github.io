@@ -1,0 +1,140 @@
+:root {
+  --ink: #1c2416;
+  --muted: #5c6754;
+  --paper: #f6f3ea;
+  --card: #fffdf8;
+  --line: #ddd6c6;
+  --green: #1f4d32;
+  --green-2: #2f6b45;
+  --gold: #b5812d;
+  --warn: #8a4b12;
+  --warn-bg: #f8ead7;
+  --bad: #7a2e2e;
+  --bad-bg: #f6e4e1;
+  --ok: #1e5a38;
+  --ok-bg: #e5f2ea;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  line-height: 1.5;
+}
+a { color: var(--green); }
+a:hover { color: var(--green-2); }
+.banner {
+  background: #3d2a12;
+  color: #f8efe2;
+  padding: 0.7rem 1.2rem;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  font-size: 0.92rem;
+}
+.banner strong { color: #fff; }
+header.site {
+  background: var(--green);
+  color: #f4f7f2;
+  padding: 1.1rem 1.2rem 0.9rem;
+}
+header.site a { color: #f4f7f2; text-decoration: none; }
+.brand {
+  font-size: 1.35rem;
+  letter-spacing: 0.01em;
+}
+.brand span { color: #e4c98a; }
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.1rem;
+  margin-top: 0.7rem;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  font-size: 0.95rem;
+}
+main { max-width: 1100px; margin: 0 auto; padding: 1.4rem 1.2rem 3rem; }
+h1, h2, h3 { line-height: 1.2; font-weight: 600; }
+h1 { font-size: 2rem; margin: 0.2rem 0 0.6rem; }
+h2 { font-size: 1.35rem; margin-top: 1.8rem; }
+.lede { font-size: 1.08rem; max-width: 46rem; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.9rem;
+  margin-top: 1rem;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1rem 1.05rem;
+}
+.card h2, .card h3 { margin-top: 0; }
+.meta, .small, footer, .source, .pill {
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+}
+.meta, .small { color: var(--muted); font-size: 0.9rem; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+  font-size: 0.95rem;
+}
+th, td {
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  padding: 0.55rem 0.5rem;
+}
+th {
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+.pill {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.08rem 0.5rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+.verified { background: var(--ok-bg); color: var(--ok); }
+.conflicting { background: var(--warn-bg); color: var(--warn); }
+.unverified { background: var(--bad-bg); color: var(--bad); }
+.source { font-size: 0.82rem; color: var(--muted); margin-top: 0.25rem; }
+.source a { word-break: break-all; }
+.note { background: #f3efe4; border-left: 3px solid var(--gold); padding: 0.6rem 0.8rem; margin: 0.8rem 0; }
+.disclosure {
+  background: #fff8ea;
+  border: 1px solid #e4d3ae;
+  border-radius: 10px;
+  padding: 0.8rem 1rem;
+  margin: 1rem 0;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  font-size: 0.92rem;
+}
+ul.clean { padding-left: 1.1rem; }
+footer {
+  border-top: 1px solid var(--line);
+  padding: 1rem 1.2rem 2rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.rank { color: var(--gold); font-family: "Avenir Next", "Segoe UI", sans-serif; font-size: 0.85rem; }
+.movesmethod {
+  margin-top: 2rem;
+  max-width: 40rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.9rem 1.05rem 0.4rem;
+}
+.movesmethod h2 { margin-top: 0; font-size: 1.15rem; }
+.movesmethod .meta { word-break: break-all; }
+@media (max-width: 700px) {
+  h1 { font-size: 1.6rem; }
+  main { padding: 1rem 0.8rem 2rem; }
+}
