@@ -1,91 +1,325 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-ab-variant="layout1">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Golf and pickleball gear · Shanda gear directory</title>
-  <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      var KEY = "gp_ab_variant";
+      function assign() {
+        return Math.random() < 0.5 ? "layout1" : "layout3";
+      }
+      try {
+        var params = new URLSearchParams(location.search);
+        var override = (params.get("variant") || "").toLowerCase();
+        var variant = null;
+        if (override === "reset") {
+          localStorage.removeItem(KEY);
+          variant = assign();
+          localStorage.setItem(KEY, variant);
+        } else if (override === "1" || override === "layout1") {
+          variant = "layout1";
+          localStorage.setItem(KEY, variant);
+        } else if (override === "3" || override === "layout3") {
+          variant = "layout3";
+          localStorage.setItem(KEY, variant);
+        } else {
+          variant = localStorage.getItem(KEY);
+          if (variant !== "layout1" && variant !== "layout3") {
+            variant = assign();
+            localStorage.setItem(KEY, variant);
+          }
+        }
+        document.documentElement.setAttribute("data-ab-variant", variant);
+      } catch (err) {
+        document.documentElement.setAttribute("data-ab-variant", "layout1");
+      }
+    })();
+  </script>
+  <style>
+    html, body { margin: 0; }
+    html[data-ab-variant="layout3"] { background: #0d0d0d; }
+    html:not([data-ab-variant="layout3"]) { background: #f3ead7; }
+    .ab-layout-3 { display: none !important; }
+    html[data-ab-variant="layout3"] .ab-layout-1 { display: none !important; }
+    html[data-ab-variant="layout3"] .ab-layout-3 { display: block !important; }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Bebas+Neue&family=Oswald:wght@400;500&family=Playfair+Display:wght@600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/home-ab.css">
+  <link rel="stylesheet" href="assets/css/gear-bag.css">
+  <noscript>
+    <style>
+      .ab-layout-1 { display: block !important; }
+      .ab-layout-3 { display: none !important; }
+    </style>
+  </noscript>
 </head>
-<body>
-  <div class="banner">Equipment notes were checked on 2026-12-20. This site includes affiliate links, including Amazon Associates links. As an Amazon Associate I earn from qualifying purchases. The home page also includes Shanda's MovesMethod affiliate link.</div>
-  <header class="site">
-    <div class="brand"><a href="index.html">Shanda <span>gear directory</span></a></div>
-    <nav>
-      <a href="golf/index.html">Golf</a>
-      <a href="golf/compare.html">Bag comparison</a>
-      <a href="golf/clubs/index.html">Golf clubs</a>
-      <a href="pickleball/index.html">Pickleball</a>
-      <a href="pickleball/paddles/index.html">Paddles</a>
-      <a href="unverified.html">Unverified facts</a>
-      <a href="disclosure.html">Affiliate disclosure</a>
-    </nav>
-  </header>
-  <main>
-    
-            <p class="rank">Golf and pickleball gear</p>
-            <h1>Pro golf gear and pro pickleball gear</h1>
-            <p class="lede">This directory lists equipment that could be checked against a named source. If a detail could not be verified, the page says so. Product pages include Amazon check-price links.</p>
-            <div class="grid">
-              <article class="card">
-                <h2>Golf</h2>
-                <p>The top 20 players on the 2026 FedExCup standings, a page for each player, a page for each listed club or ball, and a comparison of the bags.</p>
-                <p><a href="golf/index.html">Open the golf section</a></p>
-              </article>
-              <article class="card">
-                <h2>Pickleball</h2>
-                <p>The top 10 men and top 10 women on the PPA Tour World Pickleball Rankings, a page for each player, and a page for each listed paddle.</p>
-                <p><a href="pickleball/index.html">Open the pickleball section</a></p>
-              </article>
-            </div>
+<body class="ab-home">
+  <!-- LAYOUT 1 — Editorial Pro-Shop Magazine (no-JS fallback) -->
+  <section class="ab-layout ab-layout-1 layout-1" data-ab-layout="layout1">
+    <div class="ab-banner">Equipment notes were checked on 2026-12-20. This site includes affiliate links, including Amazon Associates links. As an Amazon Associate I earn from qualifying purchases. The home page also includes Shanda's MovesMethod affiliate link.</div>
+    <div class="mag-wrap">
+      <header class="mag-mast">
+        <p class="mag-kicker">Golf &amp; pickleball<br>gear directory</p>
+        <h1 class="mag-title">The Pro Shop Journal<span>Bag notes from the tour</span></h1>
+        <p class="mag-issue">Issue 12 · Checked 2026-12-20</p>
+      </header>
+      <nav class="mag-nav" aria-label="Directory">
+        <a href="golf/index.html">Golf bags</a>
+        <a href="golf/clubs/index.html">Golf clubs</a>
+        <a href="golf/compare.html">Bag comparison</a>
+        <a href="pickleball/index.html">Pickleball</a>
+        <a href="pickleball/paddles/index.html">Paddles</a>
+        <a href="unverified.html">Unverified facts</a>
+        <a href="disclosure.html">Affiliate disclosure</a>
+      </nav>
 
-            <section class="featured-video">
-              <div class="video-frame">
-                <video controls playsinline preload="metadata" width="720" height="1280">
-                  <source src="assets/media/scottie-putter-switch-minidoc.mp4" type="video/mp4">
-                  Your browser does not support the video tag.
-                </video>
-              </div>
-              <div class="featured-copy">
-                <p class="rank">Featured mini-doc</p>
-                <h2>Scottie Scheffler and the TaylorMade Spider Tour X</h2>
-                <p>This 43-second vertical mini-doc follows Scottie Scheffler's switch to the TaylorMade Spider Tour X putter after on-air advice from Rory McIlroy.</p>
-                <p><a href="golf/clubs/putter-taylormade-spider-tour-x.html">Open the TaylorMade Spider Tour X listing</a></p>
-                <p><a class="button" href="https://www.amazon.com/s?k=TaylorMade+Spider+Tour+X&amp;tag=golfpickle-20" rel="nofollow sponsored noopener" target="_blank">Check the TaylorMade Spider Tour X on Amazon</a></p>
-                <p class="meta">As an Amazon Associate I earn from qualifying purchases.</p>
-              </div>
-            </section>
+      <div class="mag-hero">
+        <div class="mag-video">
+          <video controls playsinline preload="metadata" width="720" height="1280">
+            <source src="assets/media/scottie-putter-switch-minidoc.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+        </div>
+        <div>
+          <p class="mag-kicker">Cover story · 43-second mini-doc</p>
+          <h2>Scottie Scheffler switched putters. The listing stayed specific.</h2>
+          <p class="dek">This vertical mini-doc follows Scottie Scheffler's switch to the TaylorMade Spider Tour X after on-air advice from Rory McIlroy. The directory page lists the December bag: L-Neck hosel, 35.5 inches, 3 degrees loft, 72 degrees lie.</p>
+          <div class="mag-hero-actions">
+            <a class="mag-cta pl-amazon" href="https://www.amazon.com/s?k=TaylorMade+Spider+Tour+X&amp;tag=golfpickle-20" rel="nofollow sponsored noopener" target="_blank">Check Spider Tour X on Amazon</a>
+            <a class="mag-cta secondary" href="golf/clubs/putter-taylormade-spider-tour-x.html">Open the putter listing</a>
+            <a class="mag-cta secondary" href="golf/players/scottie-scheffler.html">Read Scheffler's bag</a>
+            <button type="button" class="gp-save-btn" data-gear-save data-name="TaylorMade Spider Tour X" data-category="Putter" data-sport="golf" data-page="golf/clubs/putter-taylormade-spider-tour-x.html" data-amazon="https://www.amazon.com/s?k=TaylorMade+Spider+Tour+X&amp;tag=golfpickle-20">Save to Bag</button>
+          </div>
+          <p class="mag-meta" style="margin-top:0.8rem;">As an Amazon Associate I earn from qualifying purchases.</p>
+        </div>
+      </div>
 
-            <h2>How to read a listing</h2>
-            <ul class="clean">
-              <li><span class="pill verified">verified</span> means the detail appears on the cited page.</li>
-              <li><span class="pill conflicting">conflicting</span> means checked sources do not agree, so the preview does not pick a winner.</li>
-              <li><span class="pill unverified">unverified</span> means no fetched source settled the detail, so no equipment name was invented.</li>
-            </ul>
-            <p class="meta">Ranking sources:
-              <a href="https://www.pgatour.com/fedexcup">https://www.pgatour.com/fedexcup</a>
-              and
-              <a href="https://www.ppatour.com/rankings/">https://www.ppatour.com/rankings/</a>.
-              Date checked: 2026-12-20.
-            </p>
-            <section class="movesmethod">
-              <h2>Shanda's MovesMethod affiliate link</h2>
-              <p>MovesMethod is not golf or pickleball equipment. This link is separate from every club, ball, and paddle listing.</p>
-              <p><a href="https://movesmethod.com/toolkit-ca?a=shanda1&amp;utm_source=growi&amp;utm_medium=affiliate&amp;utm_campaign=the-movers&amp;utm_term=shanda1" rel="sponsored">The MovesMethod: 28-Day Mobility Challenge</a></p>
-              <p>This is an affiliate link. Shanda may earn a commission.</p>
-              <p class="meta">https://movesmethod.com/toolkit-ca?a=shanda1&amp;utm_source=growi&amp;utm_medium=affiliate&amp;utm_campaign=the-movers&amp;utm_term=shanda1</p>
-            </section>
-            
-    <div class="disclosure">
-      <strong>Affiliate disclosure.</strong>
-      As an Amazon Associate I earn from qualifying purchases.
-      Amazon purchase links on this site use the Associates tracking ID golfpickle-20.
-      The home page also includes Shanda's MovesMethod affiliate link. She may earn a commission from it.
-      Cited equipment source links are not Amazon affiliate links.
+      <div class="mag-section-head">
+        <h2>Tour stories</h2>
+        <p class="mag-meta">Named players, checked sources</p>
+      </div>
+      <div class="mag-stories">
+        <article class="mag-story">
+          <p class="mag-kicker">FedExCup 1</p>
+          <h3>Scheffler's December bag</h3>
+          <p>Qi4D driver, P7TW irons, Vokey SM8 wedges, Spider Tour X, and a Titleist Pro V1. The August 7-wood is marked as an earlier snapshot.</p>
+          <p><a href="golf/players/scottie-scheffler.html">Open Scottie Scheffler</a></p>
+        </article>
+        <article class="mag-story">
+          <p class="mag-kicker">FedExCup T4</p>
+          <h3>McIlroy after Augusta</h3>
+          <p>The Masters winning bag lists a TaylorMade Qi4D, Spider Tour X, and TP5. Later club changes after April are unverified on this site.</p>
+          <p><a href="golf/players/rory-mcilroy.html">Open Rory McIlroy</a></p>
+        </article>
+        <article class="mag-story">
+          <p class="mag-kicker">PPA men · No. 1</p>
+          <h3>Johns and the Perseus</h3>
+          <p>The PPA Tour profile says Ben Johns plays the JOOLA Perseus Pro V 16mm. JOOLA's product page also names him with the Perseus Pro V.</p>
+          <p><a href="pickleball/players/ben-johns.html">Open Ben Johns</a></p>
+        </article>
+      </div>
+
+      <div class="mag-section-head">
+        <h2>Featured gear picks</h2>
+        <p class="mag-meta">Amazon search links, no ASINs</p>
+      </div>
+      <div class="mag-picks">
+        <article class="mag-pick" data-gear-name="TaylorMade Spider Tour X" data-gear-category="Putter">
+          <p class="mag-kicker">Putter</p>
+          <h3>TaylorMade Spider Tour X</h3>
+          <p>Listed with Scheffler, McIlroy, Morikawa, and Gotterup.</p>
+          <p><a class="listing" href="golf/clubs/putter-taylormade-spider-tour-x.html">Directory listing</a></p>
+          <a class="mag-cta pl-amazon" href="https://www.amazon.com/s?k=TaylorMade+Spider+Tour+X&amp;tag=golfpickle-20" rel="nofollow sponsored noopener" target="_blank">Check price on Amazon</a>
+          <button type="button" class="gp-save-btn" data-gear-save data-name="TaylorMade Spider Tour X" data-category="Putter" data-sport="golf" data-page="golf/clubs/putter-taylormade-spider-tour-x.html" data-amazon="https://www.amazon.com/s?k=TaylorMade+Spider+Tour+X&amp;tag=golfpickle-20">Save to Bag</button>
+        </article>
+        <article class="mag-pick" data-gear-name="TaylorMade Qi4D" data-gear-category="Driver">
+          <p class="mag-kicker">Driver</p>
+          <h3>TaylorMade Qi4D</h3>
+          <p>Listed with Scheffler, Bridgeman, and McIlroy.</p>
+          <p><a class="listing" href="golf/clubs/driver-taylormade-qi4d.html">Directory listing</a></p>
+          <a class="mag-cta pl-amazon" href="https://www.amazon.com/s?k=TaylorMade+Qi4D&amp;tag=golfpickle-20" rel="nofollow sponsored noopener" target="_blank">Check price on Amazon</a>
+          <button type="button" class="gp-save-btn" data-gear-save data-name="TaylorMade Qi4D" data-category="Driver" data-sport="golf" data-page="golf/clubs/driver-taylormade-qi4d.html" data-amazon="https://www.amazon.com/s?k=TaylorMade+Qi4D&amp;tag=golfpickle-20">Save to Bag</button>
+        </article>
+        <article class="mag-pick" data-gear-name="Titleist Pro V1" data-gear-category="Golf ball">
+          <p class="mag-kicker">Golf ball</p>
+          <h3>Titleist Pro V1</h3>
+          <p>Listed with Scheffler, Hovland, and Gerard.</p>
+          <p><a class="listing" href="golf/clubs/ball-titleist-pro-v1.html">Directory listing</a></p>
+          <a class="mag-cta pl-amazon" href="https://www.amazon.com/s?k=Titleist+Pro+V1&amp;tag=golfpickle-20" rel="nofollow sponsored noopener" target="_blank">Check price on Amazon</a>
+          <button type="button" class="gp-save-btn" data-gear-save data-name="Titleist Pro V1" data-category="Golf ball" data-sport="golf" data-page="golf/clubs/ball-titleist-pro-v1.html" data-amazon="https://www.amazon.com/s?k=Titleist+Pro+V1&amp;tag=golfpickle-20">Save to Bag</button>
+        </article>
+        <article class="mag-pick" data-gear-name="JOOLA Perseus Pro V 16mm" data-gear-category="Paddle">
+          <p class="mag-kicker">Paddle</p>
+          <h3>JOOLA Perseus Pro V 16mm</h3>
+          <p>Listed with Ben Johns and Noe Khlif.</p>
+          <p><a class="listing" href="pickleball/paddles/joola-perseus-pro-v-16mm.html">Directory listing</a></p>
+          <a class="mag-cta pl-amazon" href="https://www.amazon.com/s?k=JOOLA+Perseus+Pro+V+16mm&amp;tag=golfpickle-20" rel="nofollow sponsored noopener" target="_blank">Check price on Amazon</a>
+          <button type="button" class="gp-save-btn" data-gear-save data-name="JOOLA Perseus Pro V 16mm" data-category="Paddle" data-sport="pickleball" data-page="pickleball/paddles/joola-perseus-pro-v-16mm.html" data-amazon="https://www.amazon.com/s?k=JOOLA+Perseus+Pro+V+16mm&amp;tag=golfpickle-20">Save to Bag</button>
+        </article>
+      </div>
+
+      <section class="ab-movesmethod">
+        <h2>Shanda's MovesMethod affiliate link</h2>
+        <p>MovesMethod is not golf or pickleball equipment. This link is separate from every club, ball, and paddle listing.</p>
+        <p><a href="https://movesmethod.com/toolkit-ca?a=shanda1&amp;utm_source=growi&amp;utm_medium=affiliate&amp;utm_campaign=the-movers&amp;utm_term=shanda1" rel="sponsored">The MovesMethod: 28-Day Mobility Challenge</a></p>
+        <p>This is an affiliate link. Shanda may earn a commission.</p>
+      </section>
+
+      <div class="mag-footer">
+        <p class="pl-disclosure"><strong>Affiliate disclosure.</strong> As an Amazon Associate I earn from qualifying purchases. Amazon links on this page search the listed product name and use tracking ID golfpickle-20. No ASINs are stored.</p>
+      </div>
     </div>
-  </main>
-  <footer>
-    Sources are linked on each equipment note, with the date checked.
-    As an Amazon Associate I earn from qualifying purchases.
-  </footer>
+  </section>
+
+  <!-- LAYOUT 3 — Dual-Sport Split Portal -->
+  <section class="ab-layout ab-layout-3 layout-3" data-ab-layout="layout3">
+    <div class="ab-banner">Equipment notes were checked on 2026-12-20. This site includes affiliate links, including Amazon Associates links. As an Amazon Associate I earn from qualifying purchases. The home page also includes Shanda's MovesMethod affiliate link.</div>
+    <div class="split-hero">
+      <div class="split-pane golf">
+        <p class="eyebrow">FedExCup top 20</p>
+        <h1>Golf</h1>
+        <p>Player bags, club pages, and a side-by-side comparison. Start with the clubs index or jump straight to a featured model.</p>
+        <div class="split-jumps">
+          <a href="golf/index.html">Top 20 bags</a>
+          <a href="golf/clubs/index.html">Clubs &amp; balls</a>
+          <a href="golf/compare.html">Compare bags</a>
+          <a href="golf/players/scottie-scheffler.html">Scheffler</a>
+          <a href="golf/clubs/putter-taylormade-spider-tour-x.html">Spider Tour X</a>
+        </div>
+      </div>
+      <div class="split-pane pickle">
+        <p class="eyebrow">PPA World Rankings</p>
+        <h1>Pickleball</h1>
+        <p>Top 10 men and top 10 women, a page for each player, and a page for each listed paddle. Conflicting paddle reports stay marked.</p>
+        <div class="split-jumps">
+          <a href="pickleball/index.html">Pro paddles</a>
+          <a href="pickleball/paddles/index.html">Paddle index</a>
+          <a href="pickleball/players/ben-johns.html">Ben Johns</a>
+          <a href="pickleball/players/anna-leigh-waters.html">Anna Leigh Waters</a>
+          <a href="pickleball/paddles/joola-perseus-pro-v-16mm.html">Perseus Pro V</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="split-below">
+      <div class="split-video">
+        <video controls playsinline preload="metadata" width="720" height="1280">
+          <source src="assets/media/scottie-putter-switch-minidoc.mp4" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+        <div>
+          <h2>Watch the putter switch</h2>
+          <p>Scottie Scheffler's 43-second mini-doc sits between the two sports as the featured conversion story. Open the listing or check Amazon for the Spider Tour X.</p>
+          <p><a href="golf/clubs/putter-taylormade-spider-tour-x.html" style="color:#fff;">Open TaylorMade Spider Tour X</a></p>
+          <a class="pl-amazon" href="https://www.amazon.com/s?k=TaylorMade+Spider+Tour+X&amp;tag=golfpickle-20" rel="nofollow sponsored noopener" target="_blank">Check price on Amazon</a>
+          <button type="button" class="gp-save-btn" data-gear-save data-name="TaylorMade Spider Tour X" data-category="Putter" data-sport="golf" data-page="golf/clubs/putter-taylormade-spider-tour-x.html" data-amazon="https://www.amazon.com/s?k=TaylorMade+Spider+Tour+X&amp;tag=golfpickle-20">Save to Bag</button>
+        </div>
+      </div>
+
+      <h2>Featured gear</h2>
+      <div class="split-cards">
+        <article class="split-card" data-gear-name="TaylorMade Qi4D" data-gear-category="Driver">
+          <p class="tag">Golf · Driver</p>
+          <h3><a href="golf/clubs/driver-taylormade-qi4d.html">TaylorMade Qi4D</a></h3>
+          <p>Scheffler, Bridgeman, McIlroy.</p>
+          <a class="pl-amazon" href="https://www.amazon.com/s?k=TaylorMade+Qi4D&amp;tag=golfpickle-20" rel="nofollow sponsored noopener" target="_blank">Check price on Amazon</a>
+          <button type="button" class="gp-save-btn" data-gear-save data-name="TaylorMade Qi4D" data-category="Driver" data-sport="golf" data-page="golf/clubs/driver-taylormade-qi4d.html" data-amazon="https://www.amazon.com/s?k=TaylorMade+Qi4D&amp;tag=golfpickle-20">Save to Bag</button>
+        </article>
+        <article class="split-card" data-gear-name="Titleist Pro V1" data-gear-category="Golf ball">
+          <p class="tag">Golf · Ball</p>
+          <h3><a href="golf/clubs/ball-titleist-pro-v1.html">Titleist Pro V1</a></h3>
+          <p>Scheffler, Hovland, Gerard.</p>
+          <a class="pl-amazon" href="https://www.amazon.com/s?k=Titleist+Pro+V1&amp;tag=golfpickle-20" rel="nofollow sponsored noopener" target="_blank">Check price on Amazon</a>
+          <button type="button" class="gp-save-btn" data-gear-save data-name="Titleist Pro V1" data-category="Golf ball" data-sport="golf" data-page="golf/clubs/ball-titleist-pro-v1.html" data-amazon="https://www.amazon.com/s?k=Titleist+Pro+V1&amp;tag=golfpickle-20">Save to Bag</button>
+        </article>
+        <article class="split-card" data-gear-name="JOOLA Perseus Pro V 16mm" data-gear-category="Paddle">
+          <p class="tag">Pickleball · Paddle</p>
+          <h3><a href="pickleball/paddles/joola-perseus-pro-v-16mm.html">JOOLA Perseus Pro V 16mm</a></h3>
+          <p>Ben Johns, Noe Khlif.</p>
+          <a class="pl-amazon" href="https://www.amazon.com/s?k=JOOLA+Perseus+Pro+V+16mm&amp;tag=golfpickle-20" rel="nofollow sponsored noopener" target="_blank">Check price on Amazon</a>
+          <button type="button" class="gp-save-btn" data-gear-save data-name="JOOLA Perseus Pro V 16mm" data-category="Paddle" data-sport="pickleball" data-page="pickleball/paddles/joola-perseus-pro-v-16mm.html" data-amazon="https://www.amazon.com/s?k=JOOLA+Perseus+Pro+V+16mm&amp;tag=golfpickle-20">Save to Bag</button>
+        </article>
+        <article class="split-card" data-gear-name="Franklin C45 Dynasty 16MM" data-gear-category="Paddle">
+          <p class="tag">Pickleball · Paddle</p>
+          <h3><a href="pickleball/paddles/franklin-c45-dynasty-16mm.html">Franklin C45 Dynasty 16MM</a></h3>
+          <p>Hayden Patriquin.</p>
+          <a class="pl-amazon" href="https://www.amazon.com/s?k=Franklin+C45+Dynasty+16MM&amp;tag=golfpickle-20" rel="nofollow sponsored noopener" target="_blank">Check price on Amazon</a>
+          <button type="button" class="gp-save-btn" data-gear-save data-name="Franklin C45 Dynasty 16MM" data-category="Paddle" data-sport="pickleball" data-page="pickleball/paddles/franklin-c45-dynasty-16mm.html" data-amazon="https://www.amazon.com/s?k=Franklin+C45+Dynasty+16MM&amp;tag=golfpickle-20">Save to Bag</button>
+        </article>
+        <article class="split-card" data-gear-name="TaylorMade P7TW" data-gear-category="Irons">
+          <p class="tag">Golf · Irons</p>
+          <h3><a href="golf/clubs/irons-taylormade-p7tw.html">TaylorMade P7TW</a></h3>
+          <p>Scheffler and Fleetwood, 5-iron through pitching wedge.</p>
+          <a class="pl-amazon" href="https://www.amazon.com/s?k=TaylorMade+P7TW&amp;tag=golfpickle-20" rel="nofollow sponsored noopener" target="_blank">Check price on Amazon</a>
+          <button type="button" class="gp-save-btn" data-gear-save data-name="TaylorMade P7TW" data-category="Irons" data-sport="golf" data-page="golf/clubs/irons-taylormade-p7tw.html" data-amazon="https://www.amazon.com/s?k=TaylorMade+P7TW&amp;tag=golfpickle-20">Save to Bag</button>
+        </article>
+        <article class="split-card" data-gear-name="Ping G440 LST" data-gear-category="Driver">
+          <p class="tag">Golf · Driver</p>
+          <h3><a href="golf/clubs/driver-ping-g440-lst.html">Ping G440 LST</a></h3>
+          <p>Hovland and Gotterup.</p>
+          <a class="pl-amazon" href="https://www.amazon.com/s?k=Ping+G440+LST&amp;tag=golfpickle-20" rel="nofollow sponsored noopener" target="_blank">Check price on Amazon</a>
+          <button type="button" class="gp-save-btn" data-gear-save data-name="Ping G440 LST" data-category="Driver" data-sport="golf" data-page="golf/clubs/driver-ping-g440-lst.html" data-amazon="https://www.amazon.com/s?k=Ping+G440+LST&amp;tag=golfpickle-20">Save to Bag</button>
+        </article>
+        <article class="split-card" data-gear-name="JOOLA Scorpeus Pro V 14mm" data-gear-category="Paddle">
+          <p class="tag">Pickleball · Paddle</p>
+          <h3><a href="pickleball/paddles/joola-scorpeus-pro-v-14mm.html">JOOLA Scorpeus Pro V 14mm</a></h3>
+          <p>Anna Bright, Catherine Parenteau.</p>
+          <a class="pl-amazon" href="https://www.amazon.com/s?k=JOOLA+Scorpeus+Pro+V+14mm&amp;tag=golfpickle-20" rel="nofollow sponsored noopener" target="_blank">Check price on Amazon</a>
+          <button type="button" class="gp-save-btn" data-gear-save data-name="JOOLA Scorpeus Pro V 14mm" data-category="Paddle" data-sport="pickleball" data-page="pickleball/paddles/joola-scorpeus-pro-v-14mm.html" data-amazon="https://www.amazon.com/s?k=JOOLA+Scorpeus+Pro+V+14mm&amp;tag=golfpickle-20">Save to Bag</button>
+        </article>
+        <article class="split-card" data-gear-name="CRBN TRUFOAM BARRAGE 2" data-gear-category="Paddle">
+          <p class="tag">Pickleball · Paddle</p>
+          <h3><a href="pickleball/paddles/crbn-trufoam-barrage-2.html">CRBN TRUFOAM BARRAGE 2</a></h3>
+          <p>Andrei Daescu.</p>
+          <a class="pl-amazon" href="https://www.amazon.com/s?k=CRBN+TRUFOAM+BARRAGE+2&amp;tag=golfpickle-20" rel="nofollow sponsored noopener" target="_blank">Check price on Amazon</a>
+          <button type="button" class="gp-save-btn" data-gear-save data-name="CRBN TRUFOAM BARRAGE 2" data-category="Paddle" data-sport="pickleball" data-page="pickleball/paddles/crbn-trufoam-barrage-2.html" data-amazon="https://www.amazon.com/s?k=CRBN+TRUFOAM+BARRAGE+2&amp;tag=golfpickle-20">Save to Bag</button>
+        </article>
+      </div>
+
+      <section class="ab-movesmethod">
+        <h2>Shanda's MovesMethod affiliate link</h2>
+        <p>MovesMethod is not golf or pickleball equipment. This link is separate from every club, ball, and paddle listing.</p>
+        <p><a href="https://movesmethod.com/toolkit-ca?a=shanda1&amp;utm_source=growi&amp;utm_medium=affiliate&amp;utm_campaign=the-movers&amp;utm_term=shanda1" rel="sponsored">The MovesMethod: 28-Day Mobility Challenge</a></p>
+        <p>This is an affiliate link. Shanda may earn a commission.</p>
+      </section>
+
+      <p class="pl-disclosure"><strong>Affiliate disclosure.</strong> As an Amazon Associate I earn from qualifying purchases. Amazon buttons search the product name with tracking ID golfpickle-20 and open in a new tab.</p>
+      <footer>
+        <a href="disclosure.html" style="color:#f0b27a;">Full affiliate disclosure</a>
+        · Rankings checked 2026-12-20
+        · As an Amazon Associate I earn from qualifying purchases.
+      </footer>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      var variant = document.documentElement.getAttribute("data-ab-variant") || "layout1";
+      var active = document.querySelector('[data-ab-layout="' + variant + '"]');
+      if (active && active.parentNode) {
+        active.parentNode.insertBefore(active, active.parentNode.firstChild);
+      }
+      Array.prototype.forEach.call(document.querySelectorAll(".ab-layout"), function (layout) {
+        var isActive = layout.getAttribute("data-ab-layout") === variant;
+        Array.prototype.forEach.call(layout.querySelectorAll("video"), function (video) {
+          if (!isActive) {
+            video.pause();
+            video.preload = "none";
+            Array.prototype.forEach.call(video.querySelectorAll("source"), function (source) {
+              source.removeAttribute("src");
+            });
+            video.removeAttribute("src");
+            video.load();
+          }
+        });
+      });
+    })();
+  </script>
+  <script src="assets/js/analytics.js"></script>
+  <script src="assets/js/gear-bag.js"></script>
 </body>
 </html>
