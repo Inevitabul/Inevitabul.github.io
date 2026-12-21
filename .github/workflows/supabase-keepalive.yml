@@ -1,0 +1,44 @@
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: "0 14 */5 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  heartbeat:
+    name: heartbeat
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read-only heartbeat ping
+        env:
+          SUPABASE_URL: https://klduvvoelzaswqknbtww.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_hP95nR2CiFr7bZ8V2vnHlg_JrqLOVqN
+        run: |
+          set -euo pipefail
+          response_file="$(mktemp)"
+          http_code="$(
+            curl --silent --show-error --location \
+              --output "${response_file}" \
+              --write-out "%{http_code}" \
+              --header "apikey: ${SUPABASE_PUBLISHABLE_KEY}" \
+              "${SUPABASE_URL}/rest/v1/heartbeat?select=id,seen_at"
+          )"
+          echo "HTTP ${http_code}"
+          cat "${response_file}"
+          echo
+          if [ "${http_code}" != "200" ]; then
+            echo "Supabase keep-alive failed: expected HTTP 200, got ${http_code}."
+            echo "The project may be paused, unreachable, or returning an error."
+            exit 1
+          fi
+          if ! grep -q '"id":1' "${response_file}"; then
+            echo "Supabase keep-alive failed: response did not contain \"id\":1."
+            echo "The project may be paused or the heartbeat row is missing."
+            exit 1
+          fi
+          echo "Supabase heartbeat check passed."

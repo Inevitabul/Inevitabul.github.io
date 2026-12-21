@@ -1,0 +1,226 @@
+.gear-reviews {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1rem 1.05rem 1.15rem;
+  margin: 1.2rem 0;
+}
+
+.gear-reviews h2 {
+  margin-top: 0;
+}
+
+.gear-reviews-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem 0.85rem;
+  margin: 0.2rem 0 1rem;
+}
+
+.gear-reviews-average {
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.gear-reviews-stars,
+.gear-review-stars,
+.gear-reviews-picker {
+  color: var(--gold);
+  letter-spacing: 0.08em;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+}
+
+.gear-reviews-empty,
+.gear-reviews-status,
+.gear-reviews-help,
+.gear-reviews-count {
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.gear-reviews-list {
+  list-style: none;
+  margin: 0 0 1.2rem;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.gear-review {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.75rem 0.85rem;
+  background: #fff;
+}
+
+.gear-review-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  align-items: baseline;
+  margin-bottom: 0.35rem;
+}
+
+.gear-review-name {
+  font-weight: 600;
+}
+
+.gear-review-date {
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.gear-review-body {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.gear-reviews-form {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 0.4rem;
+}
+
+.gear-reviews-form h3 {
+  margin: 0.4rem 0 0;
+  font-size: 1.1rem;
+}
+
+.gear-reviews-field {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.gear-reviews-field label,
+.gear-reviews-picker legend {
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  font-size: 0.92rem;
+}
+
+.gear-reviews-field input[type="text"],
+.gear-reviews-field textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+}
+
+.gear-reviews-field textarea {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+.gear-reviews-field input[type="text"]:focus,
+.gear-reviews-field textarea:focus,
+.gear-reviews-star input:focus-visible + span {
+  outline: 2px solid var(--green-2);
+  outline-offset: 2px;
+}
+
+.gear-reviews-picker {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.gear-reviews-picker-row {
+  display: flex;
+  gap: 0.15rem;
+  margin-top: 0.25rem;
+}
+
+.gear-reviews-star {
+  position: relative;
+  display: inline-flex;
+}
+
+.gear-reviews-star input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.gear-reviews-star span {
+  display: inline-block;
+  min-width: 1.7rem;
+  text-align: center;
+  font-size: 1.55rem;
+  line-height: 1.2;
+  color: #cfc6b4;
+  cursor: pointer;
+}
+
+.gear-reviews-star.is-active span,
+.gear-reviews-star.is-hover span {
+  color: var(--gold);
+}
+
+.gear-reviews-honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.gear-reviews-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.gear-reviews-form button {
+  appearance: none;
+  border: 0;
+  background: var(--green);
+  color: #f4f7f2;
+  padding: 0.55rem 0.95rem;
+  border-radius: 8px;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.gear-reviews-form button:hover:not(:disabled) {
+  background: var(--green-2);
+}
+
+.gear-reviews-form button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.gear-reviews-status.is-ok {
+  color: var(--ok);
+}
+
+.gear-reviews-status.is-error {
+  color: var(--bad);
+}
+
+.gear-reviews-count.is-invalid {
+  color: var(--bad);
+}
+
+.gear-reviews-sr {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+@media (max-width: 700px) {
+  .gear-reviews {
+    padding: 0.9rem 0.85rem 1rem;
+  }
+}
