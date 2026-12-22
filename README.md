@@ -16,7 +16,7 @@ Optional published-site smoke check:
 python3 scripts/verify_site.py --live-url https://inevitabul.github.io/
 ```
 
-The check fails if Amazon Associates links, the required disclosure, internal paths, viewport tags, key pages, or the Scottie mini-doc video are wrong.
+The check fails if Amazon Associates links, the required disclosure, the MovesMethod disclosure, internal paths, viewport tags, key pages, or the Scottie mini-doc video are wrong. It also fails if a removed Amazon search query is still present, or if a kept related-model Amazon search query is missing.
 
 ## Homepage A/B test
 

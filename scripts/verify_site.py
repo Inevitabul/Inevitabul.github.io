@@ -31,8 +31,57 @@ from urllib.parse import parse_qs, unquote, urljoin, urlparse
 
 AMAZON_TAG = "golfpickle-20"
 REQUIRED_DISCLOSURE = "As an Amazon Associate I earn from qualifying purchases."
+REQUIRED_MOVESMETHOD_DISCLOSURE = (
+    "The home page also includes Inevitabull's MovesMethod affiliate link."
+)
+REQUIRED_MOVESMETHOD_URL = (
+    "https://movesmethod.com/toolkit-ca?a=shanda1&utm_source=growi"
+    "&utm_medium=affiliate&utm_campaign=the-movers&utm_term=shanda1"
+)
 REQUIRED_AMAZON_REL = "nofollow sponsored noopener"
 REQUIRED_AMAZON_TARGET = "_blank"
+REMOVED_AMAZON_QUERIES = (
+    "PaddleTek PT25-2/V-1.0 16mm",
+    "Ping PLD DS 72 Prototype",
+    "Facolos EliteX",
+    "Facolos EliteX Extreme Edition ELG",
+    "Friday Fever 102E",
+    "LUZZ Pro4 Inferno",
+    "McLaren Golf CB Prototype",
+    "McLaren Golf MB Prototype",
+    "Odyssey Prototype",
+    "Warping Point Phoenix Series",
+    "Franklin WHIP",
+    "Luzz PRO BLADE 2",
+    "Bridgestone Tour B 220 MB",
+    "Titleist 631.CY Prototype",
+    "Ping Glide 2.0",
+    "Titleist TS3",
+    "Titleist TSi3",
+)
+KEPT_AMAZON_QUERIES = (
+    "Callaway Apex TCB Raw",
+    "Callaway Apex UW Prototype",
+    "Callaway Chrome Tour Dot",
+    "Callaway Forged Prototype",
+    "Callaway Paradym Ai Smoke Triple Diamond Max",
+    "Callaway Prototype",
+    "Franklin C45 Parris Todd Signature",
+    "JOOLA Kosmos Pro V 16mm",
+    "Luzz Inferno2 M1",
+    "Odyssey Jailbird 380",
+    "PIKKL Hurricane Pro X",
+    "Scotty Cameron 3 Xperimental Prototype",
+    "Scotty Cameron Phantom 10.5 Xperimental Prototype",
+    "Scotty Cameron Phantom 5 Tour Prototype",
+    "Scotty Cameron Phantom 9.5R Tour Prototype",
+    "Scotty Cameron Phantom X5 Tour Prototype",
+    "Scotty Cameron TourType GSS Prototype",
+    "Srixon ZU85",
+    "TaylorMade SIM Tour",
+    "Titleist Pro V1x Double Dot",
+    "Titleist Vokey SM8",
+)
 VIDEO_PATH = "assets/media/scottie-putter-switch-minidoc.mp4"
 SITE_HOSTS = {"inevitabul.github.io", "www.inevitabul.github.io"}
 
@@ -87,6 +136,7 @@ class PageParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.links: list[dict[str, str]] = []
+        self.amazon_attrs: list[str] = []
         self.media: list[tuple[str, str, str]] = []
         self.viewport_tags: list[dict[str, str]] = []
 
@@ -94,7 +144,10 @@ class PageParser(HTMLParser):
         attr_map = {key.lower(): (value or "") for key, value in attrs}
         if tag == "a" and "href" in attr_map:
             self.links.append(attr_map)
-        elif tag in {"img", "video", "source"} and attr_map.get("src"):
+        amazon_attr = attr_map.get("data-amazon", "")
+        if amazon_attr:
+            self.amazon_attrs.append(amazon_attr)
+        if tag in {"img", "video", "source"} and attr_map.get("src"):
             self.media.append((tag, "src", attr_map["src"]))
         elif tag == "meta" and attr_map.get("name", "").lower() == "viewport":
             self.viewport_tags.append(attr_map)
@@ -213,6 +266,12 @@ def amazon_query_tag(url: str) -> str | None:
     return values[0] if values else None
 
 
+def amazon_query_name(url: str) -> str | None:
+    parsed = urlparse(html.unescape(url))
+    values = parse_qs(parsed.query).get("k") or []
+    return values[0] if values else None
+
+
 def is_unverified_asin_url(url: str) -> bool:
     parsed = urlparse(html.unescape(url))
     return bool(ASIN_PATH_RE.search(parsed.path))
@@ -276,6 +335,7 @@ def check_html_pages(site_root: Path, report: Report) -> None:
 
     amazon_links = 0
     internal_refs = 0
+    amazon_queries: dict[str, list[str]] = {}
 
     for page in html_files:
         location = rel_posix(page, site_root)
@@ -299,6 +359,13 @@ def check_html_pages(site_root: Path, report: Report) -> None:
                 location,
                 f'missing the required disclosure "{REQUIRED_DISCLOSURE}"',
                 "Add that exact sentence to the page banner, disclosure box, or footer.",
+            )
+        if location != "preview-layouts.html" and REQUIRED_MOVESMETHOD_DISCLOSURE not in text:
+            report.error(
+                "disclosure",
+                location,
+                f'missing the MovesMethod disclosure "{REQUIRED_MOVESMETHOD_DISCLOSURE}"',
+                "Keep the existing MovesMethod disclosure sentence on every directory page.",
             )
 
         has_viewport = bool(parser.viewport_tags) or bool(
@@ -328,19 +395,93 @@ def check_html_pages(site_root: Path, report: Report) -> None:
             if is_amazon_url(href):
                 amazon_links += 1
                 check_amazon_link(location, href, attrs, report)
+                query_name = amazon_query_name(href)
+                if query_name:
+                    amazon_queries.setdefault(query_name, []).append(location)
             check_internal_ref(site_root, page, location, "a", "href", href, report)
             if not is_external_url(href) and href and not href.startswith("#"):
                 internal_refs += 1
+
+        for amazon_attr in parser.amazon_attrs:
+            if is_amazon_url(amazon_attr):
+                query_name = amazon_query_name(amazon_attr)
+                if query_name:
+                    amazon_queries.setdefault(query_name, []).append(
+                        f"{location} [data-amazon]"
+                    )
+                tag = amazon_query_tag(amazon_attr)
+                if tag != AMAZON_TAG:
+                    report.error(
+                        "amazon-tag",
+                        location,
+                        f'data-amazon URL is missing tag={AMAZON_TAG} (found tag={tag!r}): {html.unescape(amazon_attr)}',
+                        f"Keep tag={AMAZON_TAG} on every stored Amazon search URL.",
+                    )
 
         for tag, attr, src in parser.media:
             check_internal_ref(site_root, page, location, tag, attr, src, report)
             if not is_external_url(src):
                 internal_refs += 1
 
+    check_amazon_query_policy(amazon_queries, report)
+    check_movesmethod_links(site_root, report)
+
     report.ok(
         f"scanned {len(html_files)} HTML files, {amazon_links} Amazon links, "
         f"{internal_refs} internal asset/link references"
     )
+
+
+def check_amazon_query_policy(amazon_queries: dict[str, list[str]], report: Report) -> None:
+    for name in REMOVED_AMAZON_QUERIES:
+        locations = amazon_queries.get(name) or []
+        if locations:
+            report.error(
+                "amazon-removed",
+                ", ".join(locations),
+                f'removed item "{name}" still has an Amazon search link',
+                "Remove every Amazon search link and data-amazon URL for this item.",
+            )
+        else:
+            report.ok(f'removed Amazon query "{name}" is absent')
+
+    for name in KEPT_AMAZON_QUERIES:
+        locations = amazon_queries.get(name) or []
+        if not locations:
+            report.error(
+                "amazon-kept",
+                name,
+                f'kept item "{name}" no longer has an Amazon search link',
+                "Restore the original tagged Amazon search link for this related-model item.",
+            )
+        else:
+            report.ok(
+                f'kept Amazon query "{name}" still present ({len(locations)} instance(s))'
+            )
+
+
+def check_movesmethod_links(site_root: Path, report: Report) -> None:
+    required_pages = ("index.html", "disclosure.html")
+    for rel in required_pages:
+        path = site_root / rel
+        if not path.is_file():
+            report.error(
+                "movesmethod",
+                rel,
+                "required disclosure page is missing",
+                f"Keep {rel} in the published site.",
+            )
+            continue
+        text = path.read_text(encoding="utf-8")
+        if REQUIRED_MOVESMETHOD_URL not in html.unescape(text):
+            report.error(
+                "movesmethod",
+                rel,
+                "MovesMethod affiliate URL is missing or changed",
+                "Leave the existing MovesMethod affiliate URL unchanged.",
+            )
+        else:
+            report.ok(f"{rel} still includes the MovesMethod affiliate URL")
 
 
 def check_amazon_link(location: str, href: str, attrs: dict[str, str], report: Report) -> None:
