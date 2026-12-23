@@ -83,6 +83,17 @@ KEPT_AMAZON_QUERIES = (
     "Titleist Vokey SM8",
 )
 VIDEO_PATH = "assets/media/scottie-putter-switch-minidoc.mp4"
+ANALYTICS_PATH = "assets/js/analytics.js"
+GEAR_BAG_PATH = "assets/js/gear-bag.js"
+SUPABASE_URL = "https://klduvvoelzaswqknbtww.supabase.co"
+AB_EVENT_NAMES = (
+    "ab_exposure",
+    "amazon_click",
+    "internal_nav",
+    "gear_bag_add",
+    "gear_bag_remove",
+    "gear_bag_share",
+)
 SITE_HOSTS = {"inevitabul.github.io", "www.inevitabul.github.io"}
 
 KEY_PAGES = (
@@ -425,6 +436,7 @@ def check_html_pages(site_root: Path, report: Report) -> None:
 
     check_amazon_query_policy(amazon_queries, report)
     check_movesmethod_links(site_root, report)
+    check_analytics(site_root, html_files, report)
 
     report.ok(
         f"scanned {len(html_files)} HTML files, {amazon_links} Amazon links, "
@@ -458,6 +470,109 @@ def check_amazon_query_policy(amazon_queries: dict[str, list[str]], report: Repo
             report.ok(
                 f'kept Amazon query "{name}" still present ({len(locations)} instance(s))'
             )
+
+
+def analytics_script_src(page: Path, site_root: Path) -> str:
+    depth = len(page.resolve().relative_to(site_root.resolve()).parts) - 1
+    return ("../" * depth) + ANALYTICS_PATH
+
+
+def check_analytics(site_root: Path, html_files: list[Path], report: Report) -> None:
+    analytics_file = site_root / ANALYTICS_PATH
+    gear_bag_file = site_root / GEAR_BAG_PATH
+    if not analytics_file.is_file():
+        report.error(
+            "analytics",
+            ANALYTICS_PATH,
+            "analytics script is missing",
+            f"Keep {ANALYTICS_PATH} in the published site.",
+        )
+        return
+
+    analytics_text = analytics_file.read_text(encoding="utf-8")
+    if SUPABASE_URL not in analytics_text:
+        report.error(
+            "analytics",
+            ANALYTICS_PATH,
+            f"missing Supabase URL {SUPABASE_URL}",
+            "Keep the shared events project URL in assets/js/analytics.js.",
+        )
+    else:
+        report.ok(f"{ANALYTICS_PATH} includes the Supabase URL")
+
+    if "/rest/v1/ab_events" not in analytics_text:
+        report.error(
+            "analytics",
+            ANALYTICS_PATH,
+            "missing POST path /rest/v1/ab_events",
+            "Send split-test events to the existing ab_events table.",
+        )
+    else:
+        report.ok(f"{ANALYTICS_PATH} posts to /rest/v1/ab_events")
+
+    missing_analytics_events = [
+        name for name in ("ab_exposure", "amazon_click", "internal_nav") if f'"{name}"' not in analytics_text
+    ]
+    if missing_analytics_events:
+        report.error(
+            "analytics",
+            ANALYTICS_PATH,
+            "missing emitted event names: " + ", ".join(missing_analytics_events),
+            "Keep ab_exposure, amazon_click, and internal_nav in assets/js/analytics.js.",
+        )
+    else:
+        report.ok(f"{ANALYTICS_PATH} still emits homepage click and exposure events")
+
+    if not gear_bag_file.is_file():
+        report.error(
+            "analytics",
+            GEAR_BAG_PATH,
+            "Saved Gear Bag script is missing",
+            f"Keep {GEAR_BAG_PATH} so bag events can still be recorded.",
+        )
+    else:
+        gear_bag_text = gear_bag_file.read_text(encoding="utf-8")
+        missing_bag_events = [
+            name
+            for name in ("gear_bag_add", "gear_bag_remove", "gear_bag_share")
+            if f'"{name}"' not in gear_bag_text
+        ]
+        if missing_bag_events:
+            report.error(
+                "analytics",
+                GEAR_BAG_PATH,
+                "missing emitted event names: " + ", ".join(missing_bag_events),
+                "Keep gear_bag_add, gear_bag_remove, and gear_bag_share in assets/js/gear-bag.js.",
+            )
+        else:
+            report.ok(f"{GEAR_BAG_PATH} still emits Saved Gear Bag events")
+
+    missing_counter_events = [name for name in AB_EVENT_NAMES if f'"{name}"' not in analytics_text]
+    if missing_counter_events:
+        report.error(
+            "analytics",
+            ANALYTICS_PATH,
+            "local counters no longer mention: " + ", ".join(missing_counter_events),
+            "Keep the six split-test event names in the local ?ab-stats=1 counters.",
+        )
+
+    loaded = 0
+    for page in html_files:
+        location = rel_posix(page, site_root)
+        if location == "preview-layouts.html":
+            continue
+        text = page.read_text(encoding="utf-8")
+        expected = analytics_script_src(page, site_root)
+        if f'src="{expected}"' not in text and f"src='{expected}'" not in text:
+            report.error(
+                "analytics",
+                location,
+                f"page does not load {ANALYTICS_PATH}",
+                f'Add <script src="{expected}"></script> before </body>.',
+            )
+        else:
+            loaded += 1
+    report.ok(f"analytics script is referenced by {loaded} HTML pages")
 
 
 def check_movesmethod_links(site_root: Path, report: Report) -> None:
@@ -621,6 +736,34 @@ def check_http_origin(base_url: str, label: str, report: Report) -> None:
             continue
         report.ok(f"{label} {page} -> HTTP {status} ({len(body)} bytes)")
 
+    analytics_url = join_url(base_url, ANALYTICS_PATH)
+    try:
+        status, headers, body = fetch(analytics_url)
+    except Exception as exc:
+        report.error(
+            "analytics",
+            analytics_url,
+            f"{label} analytics request failed ({exc})",
+            f"Publish {ANALYTICS_PATH} so pages can load the split-test script.",
+        )
+    else:
+        if status != 200 or not body:
+            report.error(
+                "analytics",
+                analytics_url,
+                f"{label} analytics returned HTTP {status} with {len(body)} bytes",
+                f"Serve {ANALYTICS_PATH} as JavaScript from the site root.",
+            )
+        elif SUPABASE_URL.encode("utf-8") not in body:
+            report.error(
+                "analytics",
+                analytics_url,
+                f"{label} analytics.js is missing the Supabase URL",
+                "Keep the shared events project URL in the published analytics script.",
+            )
+        else:
+            report.ok(f"{label} {ANALYTICS_PATH} -> HTTP {status} ({len(body)} bytes)")
+
     video_url = join_url(base_url, VIDEO_PATH)
     try:
         status, headers, body = fetch(video_url)
@@ -716,6 +859,12 @@ def check_browser(base_url: str, report: Report, require_browser: bool) -> None:
         try:
             for viewport_name, viewport in viewports:
                 context = browser.new_context(viewport=viewport)
+
+                def stub_ab_events(route) -> None:  # type: ignore[no-untyped-def]
+                    # Keep verification from inserting rows into the live ab_events table.
+                    route.fulfill(status=201, body="")
+
+                context.route("**/rest/v1/ab_events", stub_ab_events)
                 for path in KEY_PAGES:
                     page = context.new_page()
                     console_errors: list[str] = []

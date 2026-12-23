@@ -6,6 +6,25 @@ window.GP_ANALYTICS_CONFIG = {
 (function () {
   var VARIANT_KEY = "gp_ab_variant";
   var STATS_KEY = "gp_ab_stats";
+  var SUPABASE_URL = "https://klduvvoelzaswqknbtww.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_hP95nR2CiFr7bZ8V2vnHlg_JrqLOVqN";
+  var AB_EVENTS_PATH = "/rest/v1/ab_events";
+  var ALLOWED_EVENTS = {
+    ab_exposure: true,
+    amazon_click: true,
+    internal_nav: true,
+    gear_bag_add: true,
+    gear_bag_remove: true,
+    gear_bag_share: true
+  };
+  var ALLOWED_VARIANTS = {
+    layout1: true,
+    layout3: true
+  };
+  var ITEM_MAX = 200;
+  var CATEGORY_MAX = 100;
+  var HREF_MAX = 500;
+  var PAGE_MAX = 500;
   var config = window.GP_ANALYTICS_CONFIG || {};
 
   function safeStorageGet(key) {
@@ -100,10 +119,68 @@ window.GP_ANALYTICS_CONFIG = {
     window.gtag("event", eventName, payload);
   }
 
+  function truncate(value, max) {
+    var text = value == null ? "" : String(value);
+    return text.length > max ? text.slice(0, max) : text;
+  }
+
+  function stripFragment(href) {
+    var raw = href == null ? "" : String(href);
+    if (!raw) return "";
+    try {
+      var url = new URL(raw, location.href);
+      url.hash = "";
+      return url.toString();
+    } catch (err) {
+      return raw.split("#")[0];
+    }
+  }
+
+  function sharedHref(eventName, href) {
+    var stripped = stripFragment(href);
+    if (eventName === "gear_bag_share") {
+      return stripped ? truncate(stripped, HREF_MAX) : null;
+    }
+    return truncate(stripped, HREF_MAX);
+  }
+
+  function sendSupabase(eventName, payload) {
+    try {
+      if (!ALLOWED_EVENTS[eventName]) return;
+      if (!payload || !ALLOWED_VARIANTS[payload.variant]) return;
+      if (typeof fetch !== "function") return;
+      var body = {
+        event_name: eventName,
+        variant: payload.variant,
+        item: truncate(payload.item, ITEM_MAX),
+        category: truncate(payload.category, CATEGORY_MAX),
+        href: sharedHref(eventName, payload.href),
+        page: truncate(payload.page, PAGE_MAX)
+      };
+      var request = fetch(SUPABASE_URL + AB_EVENTS_PATH, {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: "Bearer " + SUPABASE_KEY,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify(body),
+        keepalive: true
+      });
+      if (request && typeof request.catch === "function") {
+        request.catch(function () {});
+      }
+    } catch (err) {
+      return;
+    }
+  }
+
   function track(eventName, extra) {
     var payload = payloadFrom(extra);
     bump(eventName, payload.variant);
     sendGa4(eventName, payload);
+    sendSupabase(eventName, payload);
     window.dispatchEvent(
       new CustomEvent("gp:analytics", { detail: { event: eventName, payload: payload } })
     );
