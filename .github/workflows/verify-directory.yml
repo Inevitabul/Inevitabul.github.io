@@ -29,5 +29,8 @@ jobs:
           python -m pip install playwright
           python -m playwright install --with-deps chromium
 
+      - name: Run analytics send-logic tests
+        run: node scripts/test_analytics_send.js
+
       - name: Run site verification
         run: python scripts/verify_site.py --require-browser
