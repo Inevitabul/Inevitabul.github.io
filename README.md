@@ -16,7 +16,7 @@ Optional published-site smoke check:
 python3 scripts/verify_site.py --live-url https://inevitabul.github.io/
 ```
 
-The check fails if Amazon Associates links, the required disclosure, the MovesMethod disclosure, internal paths, viewport tags, key pages, or the Scottie mini-doc video are wrong. It also fails if a removed Amazon search query is still present, or if a kept related-model Amazon search query is missing. It also checks that analytics still loads, that `assets/js/analytics.js` still points at the shared Supabase events table, and that the six split-test event names are still emitted.
+The check fails if Amazon Associates links, GlobalGolf Impact.com links on golf product pages, the required disclosure, the MovesMethod disclosure, internal paths, viewport tags, key pages, or the Scottie mini-doc video are wrong. It also fails if a removed Amazon search query is still present, or if a kept related-model Amazon search query is missing. It also checks that analytics still loads, that `assets/js/analytics.js` still points at the shared Supabase events table, and that the six split-test event names are still emitted.
 
 Run the analytics send-logic tests with:
 

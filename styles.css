@@ -135,6 +135,7 @@ footer {
 .movesmethod h2 { margin-top: 0; font-size: 1.15rem; }
 .movesmethod .meta { word-break: break-all; }
 .amazon-cta,
+.globalgolf-cta,
 .featured-video {
   background: var(--card);
   border: 1px solid var(--line);
@@ -143,6 +144,7 @@ footer {
   margin: 1rem 0 1.2rem;
 }
 .amazon-cta h2,
+.globalgolf-cta h2,
 .featured-video h2 { margin-top: 0; }
 .featured-video {
   display: grid;

@@ -31,9 +31,17 @@ from urllib.parse import parse_qs, unquote, urljoin, urlparse
 
 AMAZON_TAG = "golfpickle-20"
 REQUIRED_DISCLOSURE = "As an Amazon Associate I earn from qualifying purchases."
+REQUIRED_GLOBALGOLF_DISCLOSURE = (
+    "Golf pages may also include GlobalGolf affiliate links via Impact.com, "
+    "which earn a commission at no extra cost to you."
+)
 REQUIRED_MOVESMETHOD_DISCLOSURE = (
     "The home page also includes Inevitabull's MovesMethod affiliate link."
 )
+GLOBALGOLF_TRACKING_PREFIX = "https://globalgolf.pxf.io/c/8497153/1242437/15291?u="
+GLOBALGOLF_SEARCH_PREFIX = "https://www.globalgolf.com/search/?term="
+REQUIRED_GLOBALGOLF_REL = "nofollow sponsored noopener"
+REQUIRED_GLOBALGOLF_TARGET = "_blank"
 REQUIRED_MOVESMETHOD_URL = (
     "https://movesmethod.com/toolkit-ca?a=shanda1&utm_source=growi"
     "&utm_medium=affiliate&utm_campaign=the-movers&utm_term=shanda1"
@@ -271,6 +279,28 @@ def is_amazon_url(url: str) -> bool:
     return host == "amazon.com" or host.endswith(".amazon.com")
 
 
+def is_globalgolf_tracking_url(url: str) -> bool:
+    parsed = urlparse(html.unescape(url))
+    host = parsed.netloc.lower()
+    return host == "globalgolf.pxf.io" or host.endswith(".globalgolf.pxf.io")
+
+
+def globalgolf_destination(url: str) -> str | None:
+    parsed = urlparse(html.unescape(url))
+    values = parse_qs(parsed.query).get("u") or []
+    return values[0] if values else None
+
+
+def globalgolf_search_term(destination: str) -> str | None:
+    parsed = urlparse(destination)
+    if parsed.scheme != "https" or parsed.netloc.lower() != "www.globalgolf.com":
+        return None
+    if parsed.path.rstrip("/") != "/search":
+        return None
+    values = parse_qs(parsed.query).get("term") or []
+    return values[0] if values else None
+
+
 def amazon_query_tag(url: str) -> str | None:
     parsed = urlparse(html.unescape(url))
     values = parse_qs(parsed.query).get("tag") or []
@@ -371,6 +401,14 @@ def check_html_pages(site_root: Path, report: Report) -> None:
                 f'missing the required disclosure "{REQUIRED_DISCLOSURE}"',
                 "Add that exact sentence to the page banner, disclosure box, or footer.",
             )
+        needs_globalgolf_disclosure = location.startswith("golf/") or location == "disclosure.html"
+        if needs_globalgolf_disclosure and REQUIRED_GLOBALGOLF_DISCLOSURE not in text:
+            report.error(
+                "disclosure",
+                location,
+                f'missing the GlobalGolf disclosure "{REQUIRED_GLOBALGOLF_DISCLOSURE}"',
+                "Add that exact GlobalGolf affiliate sentence to golf pages and the shared disclosure page.",
+            )
         if location != "preview-layouts.html" and REQUIRED_MOVESMETHOD_DISCLOSURE not in text:
             report.error(
                 "disclosure",
@@ -409,6 +447,8 @@ def check_html_pages(site_root: Path, report: Report) -> None:
                 query_name = amazon_query_name(href)
                 if query_name:
                     amazon_queries.setdefault(query_name, []).append(location)
+            if is_globalgolf_tracking_url(href) or "globalgolf." in html.unescape(href).lower():
+                check_globalgolf_link(location, href, attrs, report)
             check_internal_ref(site_root, page, location, "a", "href", href, report)
             if not is_external_url(href) and href and not href.startswith("#"):
                 internal_refs += 1
@@ -435,6 +475,7 @@ def check_html_pages(site_root: Path, report: Report) -> None:
                 internal_refs += 1
 
     check_amazon_query_policy(amazon_queries, report)
+    check_globalgolf_pages(site_root, html_files, report)
     check_movesmethod_links(site_root, report)
     check_analytics(site_root, html_files, report)
 
@@ -597,6 +638,113 @@ def check_movesmethod_links(site_root: Path, report: Report) -> None:
             )
         else:
             report.ok(f"{rel} still includes the MovesMethod affiliate URL")
+
+
+def check_globalgolf_link(
+    location: str, href: str, attrs: dict[str, str], report: Report
+) -> None:
+    display = html.unescape(href)
+    if location.startswith("pickleball/"):
+        report.error(
+            "globalgolf-pickleball",
+            location,
+            f"pickleball page includes a GlobalGolf link: {display}",
+            "Keep GlobalGolf affiliate links on golf product pages only.",
+        )
+        return
+    if not location.startswith("golf/clubs/") or location == "golf/clubs/index.html":
+        report.error(
+            "globalgolf-scope",
+            location,
+            f"GlobalGolf link is outside a golf product page: {display}",
+            "Add GlobalGolf check-price links only on golf club and ball product pages.",
+        )
+    if not display.startswith(GLOBALGOLF_TRACKING_PREFIX):
+        report.error(
+            "globalgolf-format",
+            location,
+            f"GlobalGolf link is not the approved Impact.com deep-link format: {display}",
+            f"Use {GLOBALGOLF_TRACKING_PREFIX}<URL-encoded GlobalGolf search URL>.",
+        )
+        return
+    destination = globalgolf_destination(href)
+    term = globalgolf_search_term(destination or "")
+    if not destination or not destination.startswith(GLOBALGOLF_SEARCH_PREFIX) or not term:
+        report.error(
+            "globalgolf-destination",
+            location,
+            f"GlobalGolf deep link does not decode to a GlobalGolf search URL: {display}",
+            "Point the u= parameter at https://www.globalgolf.com/search/?term=<product>.",
+        )
+    rel = normalize_rel(attrs.get("rel", ""))
+    if rel != REQUIRED_GLOBALGOLF_REL:
+        report.error(
+            "globalgolf-rel",
+            location,
+            f'GlobalGolf link is missing rel="{REQUIRED_GLOBALGOLF_REL}" (found rel={attrs.get("rel")!r}): {display}',
+            f'Set rel="{REQUIRED_GLOBALGOLF_REL}" on the GlobalGolf anchor.',
+        )
+    target = attrs.get("target", "")
+    if target != REQUIRED_GLOBALGOLF_TARGET:
+        report.error(
+            "globalgolf-target",
+            location,
+            f'GlobalGolf link is missing target="{REQUIRED_GLOBALGOLF_TARGET}" (found target={target!r}): {display}',
+            f'Set target="{REQUIRED_GLOBALGOLF_TARGET}" on the GlobalGolf anchor.',
+        )
+
+
+def check_globalgolf_pages(site_root: Path, html_files: list[Path], report: Report) -> None:
+    product_pages_with_links = 0
+    for page in html_files:
+        location = rel_posix(page, site_root)
+        if not location.startswith("golf/clubs/") or location == "golf/clubs/index.html":
+            continue
+        text = page.read_text(encoding="utf-8")
+        parser = PageParser()
+        parser.feed(text)
+        parser.close()
+        amazon_terms = []
+        globalgolf_terms = []
+        for attrs in parser.links:
+            href = attrs.get("href", "")
+            if is_amazon_url(href):
+                query_name = amazon_query_name(href)
+                if query_name:
+                    amazon_terms.append(query_name)
+            if is_globalgolf_tracking_url(href):
+                destination = globalgolf_destination(href) or ""
+                term = globalgolf_search_term(destination)
+                if term:
+                    globalgolf_terms.append(term)
+        if amazon_terms:
+            if not globalgolf_terms:
+                report.error(
+                    "globalgolf-missing",
+                    location,
+                    "golf product page has an Amazon retail link but no GlobalGolf companion link",
+                    "Add a Check price on GlobalGolf Impact.com deep link for the same model.",
+                )
+            elif set(amazon_terms) != set(globalgolf_terms):
+                report.error(
+                    "globalgolf-query",
+                    location,
+                    "GlobalGolf search term does not match the Amazon search term "
+                    f"(Amazon={sorted(set(amazon_terms))!r}, GlobalGolf={sorted(set(globalgolf_terms))!r})",
+                    "Use the same product name in the GlobalGolf search as the Amazon search.",
+                )
+            else:
+                product_pages_with_links += 1
+        elif globalgolf_terms or "globalgolf.pxf.io" in text:
+            report.error(
+                "globalgolf-unlinked",
+                location,
+                "golf product page has a GlobalGolf link without an Amazon retail link",
+                "Leave prototype and tour-only pages without buy links unchanged.",
+            )
+    report.ok(
+        f"{product_pages_with_links} golf product pages include matching Amazon and GlobalGolf search links"
+    )
 
 
 def check_amazon_link(location: str, href: str, attrs: dict[str, str], report: Report) -> None:
